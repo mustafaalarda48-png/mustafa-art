@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>مولّد الصور الفنية</title>
+    
+    <!-- هنا دمجنا كود الـ CSS بالكامل حتى لا تحتاجه في ملف منفصل -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 35px 40px;
+            max-width: 850px;
+            width: 100%;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+            transition: 0.3s;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            color: #2d2d6b;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: #555;
+            font-size: 1rem;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 25px;
+            background: #f0f0f8;
+            padding: 18px 20px;
+            border-radius: 18px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 120px;
+        }
+
+        .control-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .control-group select {
+            padding: 7px 12px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            background: white;
+            font-size: 0.95rem;
+            cursor: pointer;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .control-group select:focus {
+            border-color: #6c63ff;
+            box-shadow: 0 0 8px rgba(108, 99, 255, 0.3);
+        }
+
+        button {
+            padding: 10px 28px;
+            border: none;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.25s;
+            background: #6c63ff;
+            color: white;
+            box-shadow: 0 6px 20px rgba(108, 99, 255, 0.35);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 28px rgba(108, 99, 255, 0.5);
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        #downloadBtn {
+            background: #28a745;
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.35);
+        }
+
+        #downloadBtn:hover {
+            box-shadow: 0 10px 28px rgba(40, 167, 69, 0.5);
+        }
+
+        .canvas-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 10px 0 15px;
+            background: #eaeef3;
+            border-radius: 18px;
+            padding: 12px;
+            box-shadow: inset 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        #artCanvas {
+            display: block;
+            border-radius: 14px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+            background: white;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .info {
+            text-align: center;
+            color: #555;
+            font-size: 0.95rem;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .control-group {
+                min-width: unset;
+            }
+            header h1 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>🎨  (مولّد الصور الفنية) Mustafa Art  </h1>
+            <p>اختر الإعدادات واضغط توليد لإنشاء صورة فريدة</p>
+        </header>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="theme">الموضوع:</label>
+                <select id="theme">
+                    <option value="nature">طبيعة</option>
+                    <option value="geometric">هندسي</option>
+                    <option value="abstract">تجريدي</option>
+                    <option value="colorful">ملون</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="size">الحجم:</label>
+                <select id="size">
+                    <option value="400">صغير (400×400)</option>
+                    <option value="600" selected>متوسط (600×600)</option>
+                    <option value="800">كبير (800×800)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="colors">لوحة الألوان:</label>
+                <select id="colors">
+                    <option value="warm">دافئة</option>
+                    <option value="cool">باردة</option>
+                    <option value="random">عشوائية</option>
+                </select>
+            </div>
+
+            <button id="generateBtn">✨ توليد صورة</button>
+            <button id="downloadBtn" style="display:none;">💾 تحميل الصورة</button>
+        </div>
+
+        <div class="canvas-wrapper">
+            <canvas id="artCanvas"></canvas>
+        </div>
+
+        <div class="info">
+            <p>🔄 كل صورة جديدة وفريدة! جرب تغيير الإعدادات</p>
+        </div>
+    </div>
+
+    <!-- هنا دمجنا كود الـ JavaScript المصحح بالكامل -->
+    <script>
+        const canvas = document.getElementById('artCanvas');
+        const ctx = canvas.getContext('2d');
+        const themeSelect = document.getElementById('theme');
+        const sizeSelect = document.getElementById('size');
+        const colorsSelect = document.getElementById('colors');
+        const generateBtn = document.getElementById('generateBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        function randomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function randomFloat(min, max) {
+            return Math.random() * (max - min) + min;
+        }
+
+        function getColorPalette(type) {
+            if (type === 'random') {
+                return [
+                    `hsl(${randomInt(0, 360)}, 80%, 55%)`,
+                    `hsl(${randomInt(0, 360)}, 80%, 65%)`,
+                    `hsl(${randomInt(0, 360)}, 70%, 45%)`,
+                    `hsl(${randomInt(0, 360)}, 85%, 60%)`,
+                    `hsl(${randomInt(0, 360)}, 75%, 50%)`,
+                    `hsl(${randomInt(0, 360)}, 80%, 70%)`
+                ];
+            }
+
+            const palettes = {
+                warm: ['#FF6B35', '#F7931E', '#FFD700', '#ff5833', '#C70039', '#FFC300'],
+                cool: ['#1A5276', '#2E86C1', '#85C1E9', '#A9CCE3', '#5DADE2', '#1ABC9C']
+            };
+            
+            return palettes[type] || palettes.warm;
+        }
+
+        function generateArt(theme, size, colors) {
+            canvas.width = size;
+            canvas.height = size;
+
+            const palette = getColorPalette(colors);
+            const w = canvas.width;
+            const h = canvas.height;
+
+            const bgColor = palette[randomInt(0, palette.length - 1)];
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, w, h);
+
+            let shapesCount = 0;
+            if (theme === 'nature') shapesCount = randomInt(30, 70);
+            else if (theme === 'geometric') shapesCount = randomInt(20, 50);
+            else if (theme === 'abstract') shapesCount = randomInt(40, 90);
+            else if (theme === 'colorful') shapesCount = randomInt(50, 100);
+
+            for (let i = 0; i < shapesCount; i++) {
+                const color = palette[randomInt(0, palette.length - 1)];
+                const x = randomFloat(0, w);
+                const y = randomFloat(0, h);
+                const sizeShape = randomFloat(8, 70);
+
+                ctx.globalAlpha = randomFloat(0.3, 0.9);
+                ctx.fillStyle = color;
+                ctx.strokeStyle = palette[randomInt(0, palette.length - 1)];
+                ctx.lineWidth = randomInt(1, 4);
+
+                let shapeType = 0;
+                if (theme === 'nature') shapeType = randomInt(0, 2);
+                else if (theme === 'geometric') shapeType = randomInt(0, 3);
+                else if (theme === 'abstract') shapeType = randomInt(0, 4);
+                else if (theme === 'colorful') shapeType = randomInt(0, 4);
+
+                ctx.beginPath();
+
+                if (shapeType === 0) {
+                    ctx.arc(x, y, sizeShape / 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    if (Math.random() > 0.5) ctx.stroke();
+                } else if (shapeType === 1) {
+                    ctx.rect(x - sizeShape/2, y - sizeShape/2, sizeShape, sizeShape);
+                    ctx.fill();
+                    if (Math.random() > 0.5) ctx.stroke();
+                } else if (shapeType === 2) {
+                    ctx.moveTo(x, y - sizeShape/2);
+                    ctx.lineTo(x - sizeShape/2, y + sizeShape/2);
+                    ctx.lineTo(x + sizeShape/2, y + sizeShape/2);
+                    ctx.closePath();
+                    ctx.fill();
+                    if (Math.random() > 0.5) ctx.stroke();
+                } else if (shapeType === 3) {
+                    for (let j = 0; j < 5; j++) {
+                        const angle = (j / 5) * Math.PI * 2 - Math.PI / 2;
+                        const radius = j % 2 === 0 ? sizeShape/2 : sizeShape/4;
+                        const px = x + Math.cos(angle) * radius;
+                        const py = y + Math.sin(angle) * radius;
+                        if (j === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                    if (Math.random() > 0.5) ctx.stroke();
+                } else {
+                    ctx.moveTo(x, y);
+                    ctx.lineTo(x + randomFloat(-60, 60), y + randomFloat(-60, 60));
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = randomFloat(2, 8);
+                    ctx.stroke();
+                    continue;
+                }
+
+                if (theme === 'nature' && Math.random() > 0.7) {
+                    ctx.beginPath();
+                    ctx.arc(x + randomFloat(-20, 20), y + randomFloat(-20, 20), randomFloat(2, 10), 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255,255,200,0.4)';
+                    ctx.fill();
+                }
+            }
+
+            if (theme === 'abstract' || theme === 'colorful') {
+                ctx.globalAlpha = 0.2;
+                for (let i = 0; i < 20; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(randomFloat(0, w), randomFloat(0, h));
+                    ctx.lineTo(randomFloat(0, w), randomFloat(0, h));
+                    ctx.strokeStyle = palette[randomInt(0, palette.length - 1)];
+                    ctx.lineWidth = randomFloat(1, 6);
+                    ctx.stroke();
+                }
+            }
+
+            ctx.globalAlpha = 1.0;
+            downloadBtn.style.display = 'inline-block';
+        }
+
+        generateBtn.addEventListener('click', () => {
+            const theme = themeSelect.value;
+            const size = parseInt(sizeSelect.value);
+            const colors = colorsSelect.value;
+            generateArt(theme, size, colors);
+        });
+
+        downloadBtn.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = "art-" + Date.now() + ".png";
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+
+        window.addEventListener('load', () => {
+            generateArt('nature', 600, 'warm');
+        });
+    </script>
+</body>
+</html>
